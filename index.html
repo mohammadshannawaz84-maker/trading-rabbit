@@ -1,67 +1,276 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102b27"><title>Trading Rabbit</title><link rel="manifest" href="manifest.webmanifest">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102b27">
+<title>Trading Rabbit</title>
+<link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{--bg:#f4f7f5;--card:#fff;--ink:#172824;--muted:#71817c;--green:#176b53;--line:#e5ece8;--red:#b64a43}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:80px}
-header{background:#102b27;color:white;padding:22px 18px 20px;border-radius:0 0 24px 24px}.brand{font-size:13px;letter-spacing:1.6px;opacity:.75;font-weight:700}.balance-label{font-size:13px;opacity:.8;margin-top:18px}.balance{font-size:34px;font-weight:750;margin-top:3px}
-main{padding:16px;max-width:680px;margin:auto}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #183b2b08}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted);font-size:13px}.section{font-weight:750;font-size:17px;margin:20px 2px 10px}
-button{border:0;border-radius:13px;padding:13px;font:inherit;font-weight:700;cursor:pointer}.primary{background:var(--green);color:#fff;width:100%;margin-top:6px}.ghost{background:#edf3ef;color:var(--ink);padding:9px 12px}.deposit{background:#dff4e9;color:#126345;flex:1}.withdraw{background:#fae6e4;color:#a13c35;flex:1}
-input,select{width:100%;padding:13px;border:1px solid #dce6e1;border-radius:12px;font:inherit;background:#fff;color:var(--ink);margin:6px 0 12px}label{font-size:13px;font-weight:650}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:5}nav button{background:transparent;color:var(--muted);padding:8px 12px;font-size:12px}nav button.active{color:var(--green)}
-.tx{padding:13px 0;border-bottom:1px solid var(--line)}.tx:last-child{border:0}.amt{font-weight:750}.pos{color:#16744f}.neg{color:var(--red)}.empty{text-align:center;padding:24px;color:var(--muted)}.hidden{display:none!important}.smallbtn{padding:7px 10px;font-size:12px;background:#edf3ef}.danger{color:var(--red)}.actions{display:flex;gap:10px;margin:14px 0}.customer{cursor:pointer}.customer:active{transform:scale(.995)}.customer-name{font-size:13px;font-weight:700;line-height:1.3}.big{font-size:25px;font-weight:750}.daily-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.daily-cell{background:#f4f7f5;border-radius:12px;padding:11px}.daily-cell span{display:block;color:var(--muted);font-size:11px}.daily-cell b{display:block;font-size:16px;margin-top:3px}.day-card{padding:12px 0;border-bottom:1px solid var(--line)}.day-card:last-child{border:0}
-</style></head><body>
-<header><div class="brand">TRADING RABBIT</div><div class="balance-label">TOTAL BALANCE</div><div class="balance" id="totalBalance">₹0.00</div><div class="muted" style="color:#d5e4de" id="customerCount">0 customers</div></header>
+:root{--bg:#f4f7f5;--card:#fff;--ink:#172824;--muted:#788680;--green:#087b68;--green-dark:#102b27;--line:#e8eeeb;--red:#b51f28;--soft-green:#dff4e9;--soft-red:#fae8e7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:88px}
+header{background:var(--green-dark);color:#fff;padding:24px 18px 22px;border-radius:0 0 34px 34px}
+.brand{font-size:17px;letter-spacing:1.8px;font-weight:750;opacity:.85}
+.balance-label{font-size:15px;opacity:.82;margin-top:25px}
+.balance{font-size:clamp(36px,10vw,48px);font-weight:800;line-height:1.15;margin-top:5px;letter-spacing:-1.2px}
+.header-count{color:#d5e4de;font-size:15px;margin-top:5px}
+main{padding:14px 15px 24px;max-width:680px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:17px;margin:12px 0;box-shadow:0 4px 18px #183b2b08}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.muted{color:var(--muted);font-size:13px}
+.section{font-weight:750;font-size:19px;margin:19px 2px 10px}
+button{border:0;border-radius:15px;padding:13px;font:inherit;font-weight:700;cursor:pointer}
+button:active{transform:scale(.985)}
+.primary{background:var(--green);color:#fff;width:100%;margin-top:7px}
+.ghost{background:#edf3ef;color:var(--ink);padding:10px 13px}
+.deposit{background:var(--soft-green);color:#126345;flex:1}
+.withdraw{background:var(--soft-red);color:#9e3d39;flex:1}
+input,select{width:100%;padding:13px;border:1px solid #dce6e1;border-radius:13px;font:inherit;background:#fff;color:var(--ink);margin:6px 0 12px}
+label{font-size:13px;font-weight:650}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:transparent;color:var(--muted);padding:8px 12px;font-size:13px;line-height:1.45}
+nav button.active{color:var(--green);font-weight:800}
+.tx{padding:13px 0;border-bottom:1px solid var(--line)}
+.tx:last-child{border:0}
+.amt{font-weight:750}
+.pos{color:#16804f}
+.neg{color:var(--red)}
+.empty{text-align:center;padding:26px 14px;color:var(--muted)}
+.hidden{display:none!important}
+.smallbtn{padding:7px 10px;font-size:12px;background:#edf3ef}
+.danger{color:var(--red)}
+.actions{display:flex;gap:10px;margin:16px 0}
+.customer{cursor:pointer}
+.customer-name{font-size:15px;font-weight:650;line-height:1.35}
+.big{font-size:29px;font-weight:800;margin-top:5px}
+.ledger-top{margin:12px 0 17px}
+.customer-card-name{font-family:Georgia,serif;font-size:25px;line-height:1.2;overflow-wrap:anywhere}
+.balance-stamp{display:inline-block;background:#07110e;color:#24a365;padding:10px 14px;margin:17px 0 2px 30px;font-weight:850;font-size:18px;letter-spacing:.4px}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:4px 0 9px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filter-btn{white-space:nowrap;flex:0 0 auto;border-radius:30px;background:#087b68;color:#fff;padding:10px 17px;font-size:13px;font-weight:600}
+.filter-btn.active{background:#064e43;box-shadow:inset 0 0 0 2px #fff}
+.filter-btn.date-filter{background:#b51f28}
+.filter-date{max-width:100%;margin:4px 0 10px}
+.daily-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 20px}
+.daily-cell{background:#f3f6f4;border-radius:17px;padding:14px}
+.daily-cell span{display:block;color:var(--muted);font-size:13px}
+.daily-cell b{display:block;font-size:clamp(17px,4.6vw,22px);margin-top:4px;overflow-wrap:anywhere}
+.current-amounts{margin:14px 0 8px}
+.current-deposit{background:#e0f5e9}
+.current-deposit span,.current-deposit b{color:#167b49}
+.current-withdrawal{background:#fbe7e7}
+.current-withdrawal span,.current-withdrawal b{color:#b42332}
+.amount-pills{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0 18px}
+.amount-pill{border-radius:30px;padding:13px 8px;text-align:center;color:#fff;font-family:Georgia,serif;font-size:clamp(14px,3.7vw,18px);font-weight:600}
+.amount-pill.dep{background:#18864e}
+.amount-pill.wit{background:#b51f28}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:17px 10px;padding-top:18px;border-top:1px solid var(--line)}
+.metric{text-align:center;padding:5px 2px}
+.metric .metric-label{font-family:Georgia,serif;font-size:clamp(15px,4vw,19px);margin-bottom:8px}
+.metric .metric-value{font-family:Georgia,serif;font-size:clamp(15px,4vw,19px);color:#171d1a;overflow-wrap:anywhere}
+.metric .green-label{color:#16804f}
+.metric .red-label{color:#d12c45}
+.day-card{padding:14px 0;border-bottom:1px solid var(--line)}
+.day-card:last-child{border:0}
+.day-card .date-title{font-size:16px;font-weight:750}
+.ledger-actions{display:flex;gap:10px;margin:14px 0 18px}
+.ledger-actions button{padding:17px 9px;font-size:16px;border-radius:19px}
+@media(max-width:370px){main{padding-left:11px;padding-right:11px}.card{padding:14px}.filter-btn{padding:9px 13px}.ledger-actions{gap:7px}.ledger-actions button{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">TRADING RABBIT</div>
+  <div class="balance-label">TOTAL BALANCE</div>
+  <div class="balance" id="totalBalance">₹0.00</div>
+  <div class="header-count" id="customerCount">0 customer pages</div>
+</header>
+
 <main>
 <section id="home">
-<div class="row"><div class="section">Customer pages</div><button class="primary" style="width:auto;margin:0" onclick="showPage('customers')">＋ New customer</button></div>
-<div id="customerList"></div>
+  <div class="row"><div class="section">Customer pages</div><button class="primary" style="width:auto;margin:0" onclick="showPage('customers')">＋ New customer</button></div>
+  <div id="customerList"></div>
 </section>
+
 <section id="customers" class="hidden">
-<div class="section">Add a customer page</div><div class="card"><label>Customer name / page name</label><input id="customerName" placeholder="Enter customer name"><label>Starting balance (optional)</label><input id="opening" type="number" min="0" step=".01" value="0"><button class="primary" onclick="addCustomer()">Create customer page</button></div>
-<div class="section">All customer pages</div><div id="customerManage"></div>
+  <div class="section">Add a customer page</div>
+  <div class="card">
+    <label>Customer name / page name</label><input id="customerName" placeholder="Enter customer name">
+    <label>Starting balance (optional)</label><input id="opening" type="number" min="0" step=".01" value="0">
+    <button class="primary" onclick="addCustomer()">Create customer page</button>
+  </div>
+  <div class="section">All customer pages</div><div id="customerManage"></div>
 </section>
+
 <section id="ledger" class="hidden">
-<div class="row"><button class="ghost" onclick="showPage('home')">← Customers</button><span class="muted" id="ledgerDate"></span></div>
-<div class="card"><div class="muted">TOTAL BALANCE</div><div class="big" id="customerBalance">₹0.00</div><div id="ledgerName" class="customer-name" style="margin-top:7px"></div></div>
-<div class="section">Day-by-day balance</div><div class="card"><div class="daily-grid"><div class="daily-cell"><span>Previous balance (today)</span><b id="previousBalance">₹0.00</b></div><div class="daily-cell"><span>Today's balance</span><b id="todayBalance">₹0.00</b></div></div><div id="dailyHistory" style="margin-top:14px"></div></div>
-<div class="actions"><button class="deposit" onclick="openEntry('Deposit')">＋ Deposit</button><button class="withdraw" onclick="openEntry('Withdrawal')">－ Withdrawal</button></div>
-<div class="section">Transactions</div><div class="card" id="ledgerTx"></div>
-<div class="card"><button class="ghost" onclick="renameCustomer()">Rename page</button> <button class="ghost danger" onclick="deleteCustomer()">Delete page</button></div>
+  <div class="row ledger-top"><button class="ghost" onclick="showPage('home')">← Customers</button><span class="muted" id="ledgerDate"></span></div>
+
+  <div class="card">
+    <div class="customer-card-name" id="ledgerName">Customer Name</div>
+    <div class="balance-stamp">TOTAL BALANCE</div>
+    <div class="big" id="customerBalance">₹0.00</div>
+  </div>
+
+  <div class="filters" aria-label="Transaction date filters">
+    <button class="filter-btn active" data-filter="all" onclick="setFilter('all',this)">All</button>
+    <button class="filter-btn" data-filter="daily" onclick="setFilter('daily',this)">Daily</button>
+    <button class="filter-btn" data-filter="weekly" onclick="setFilter('weekly',this)">Weekly</button>
+    <button class="filter-btn" data-filter="monthly" onclick="setFilter('monthly',this)">Monthly</button>
+    <button class="filter-btn" data-filter="yearly" onclick="setFilter('yearly',this)">Yearly</button>
+    <button class="filter-btn date-filter" data-filter="date" onclick="setFilter('date',this)">Select Date</button>
+  </div>
+  <div id="datePickerWrap" class="hidden"><input class="filter-date" type="date" id="filterDate" onchange="applyDateFilter()"></div>
+
+  <div class="card">
+    <div class="daily-grid">
+      <div class="daily-cell"><span>Previous balance</span><b id="previousBalance">₹0.00</b></div>
+      <div class="daily-cell"><span>Today's balance</span><b id="todayBalance">₹0.00</b></div>
+    </div>
+    <div class="muted" id="periodLabel"></div>
+    <div class="amount-pills">
+      <div class="amount-pill dep">Deposit Amount<br><span id="periodDeposit">₹0.00</span></div>
+      <div class="amount-pill wit">Withdrawal Amount<br><span id="periodWithdrawal">₹0.00</span></div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="metric-label green-label">Previous Deposit</div><div class="metric-value" id="previousDeposit">₹0.00</div></div>
+      <div class="metric"><div class="metric-label red-label">Previous Withdrawal</div><div class="metric-value" id="previousWithdrawal">₹0.00</div></div>
+      <div class="metric"><div class="metric-label">Previous Balance</div><div class="metric-value" id="metricPreviousBalance">₹0.00</div></div>
+      <div class="metric"><div class="metric-label">Closing Balance</div><div class="metric-value" id="closingBalance">₹0.00</div></div>
+    </div>
+  </div>
+
+  <div class="daily-grid current-amounts" aria-label="Current deposit and withdrawal amounts">
+    <div class="daily-cell current-deposit"><span>Deposit Amount</span><b id="currentDepositAmount">₹0.00</b></div>
+    <div class="daily-cell current-withdrawal"><span>Withdrawal Amount</span><b id="currentWithdrawalAmount">₹0.00</b></div>
+  </div>
+  <div class="ledger-actions">
+    <button class="deposit" onclick="openEntry('Deposit')">＋ Deposit</button>
+    <button class="withdraw" onclick="openEntry('Withdrawal')">－ Withdrawal</button>
+  </div>
+
+  <div class="section">Transactions</div>
+  <div class="card" id="ledgerTx"></div>
+  <div class="card"><button class="ghost" onclick="renameCustomer()">Rename page</button> <button class="ghost danger" onclick="deleteCustomer()">Delete page</button></div>
 </section>
+
 <section id="reports" class="hidden">
-<div class="section">Overall summary</div><div class="card"><div class="row"><span>Deposits</span><b class="pos" id="sumDep">₹0.00</b></div><div class="row" style="margin-top:12px"><span>Withdrawals</span><b class="neg" id="sumWit">₹0.00</b></div><div class="row" style="margin-top:12px"><span>Net movement</span><b id="sumNet">₹0.00</b></div></div>
-<div class="card"><label>From date</label><input type="date" id="fromDate"><label>To date</label><input type="date" id="toDate"><button class="primary" onclick="makeReport()">Generate date report</button><div id="reportOut" style="margin-top:12px"></div></div>
-<div class="card"><button class="ghost" onclick="backup()">Export backup</button> <button class="ghost" onclick="document.getElementById('restoreFile').click()">Import backup</button><input id="restoreFile" class="hidden" type="file" accept="application/json" onchange="restore(event)"></div>
+  <div class="section">Overall summary</div>
+  <div class="card">
+    <div class="row"><span>Deposits</span><b class="pos" id="sumDep">₹0.00</b></div>
+    <div class="row" style="margin-top:12px"><span>Withdrawals</span><b class="neg" id="sumWit">₹0.00</b></div>
+    <div class="row" style="margin-top:12px"><span>Net movement</span><b id="sumNet">₹0.00</b></div>
+  </div>
+  <div class="card">
+    <label>From date</label><input type="date" id="fromDate">
+    <label>To date</label><input type="date" id="toDate">
+    <button class="primary" onclick="makeReport()">Generate date report</button><div id="reportOut" style="margin-top:12px"></div>
+  </div>
+  <div class="card"><button class="ghost" onclick="backup()">Export backup</button> <button class="ghost" onclick="document.getElementById('restoreFile').click()">Import backup</button><input id="restoreFile" class="hidden" type="file" accept="application/json" onchange="restore(event)"></div>
 </section>
 </main>
-<nav><button class="active" onclick="showPage('home',this)">⌂<br>Customers</button><button onclick="showPage('customers',this)">＋<br>Add page</button><button onclick="showPage('reports',this)">▥<br>Summary</button></nav>
-<div id="entryModal" class="hidden" style="position:fixed;inset:0;background:#071b17aa;z-index:10;padding:18px;display:flex;align-items:end"><div class="card" style="width:100%;max-width:650px;margin:auto"><div class="row"><strong id="entryTitle">New Deposit</strong><button class="ghost" onclick="closeEntry()">Close</button></div><label>Date</label><input type="date" id="txDate"><label>Amount</label><input type="number" id="txAmount" min=".01" step=".01" placeholder="0.00"><label>Note / details (optional)</label><input id="txNote" placeholder="Payment details"><button class="primary" onclick="saveEntry()">Save entry</button></div></div>
+
+<nav>
+  <button class="active" onclick="showPage('home',this)">⌂<br>Customers</button>
+  <button onclick="showPage('customers',this)">＋<br>Add page</button>
+  <button onclick="showPage('reports',this)">▥<br>Summary</button>
+</nav>
+
+<div id="entryModal" class="hidden" style="position:fixed;inset:0;background:#071b17aa;z-index:10;padding:18px;display:flex;align-items:end">
+  <div class="card" style="width:100%;max-width:650px;margin:auto">
+    <div class="row"><strong id="entryTitle">New Deposit</strong><button class="ghost" onclick="closeEntry()">Close</button></div>
+    <label>Date</label><input type="date" id="txDate">
+    <label>Amount</label><input type="number" id="txAmount" min=".01" step=".01" placeholder="0.00">
+    <label>Note / details (optional)</label><input id="txNote" placeholder="Payment details">
+    <button class="primary" onclick="saveEntry()">Save entry</button>
+  </div>
+</div>
+
 <script>
-const KEY='customerbook_v2';let db=JSON.parse(localStorage.getItem(KEY)||'{"customers":[],"transactions":[]}');let current=null,entryType='Deposit';
-const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(Number(n)||0),today=()=>new Date().toISOString().slice(0,10);
+const KEY='customerbook_v2';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"customers":[],"transactions":[]}');
+let current=null,entryType='Deposit',activeFilter='all',chosenDate=today();
+const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(Number(n)||0);
+function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function balance(id){let c=db.customers.find(x=>x.id===id);return Number(c?.opening||0)+db.transactions.filter(t=>t.customerId===id).reduce((s,t)=>s+(t.type==='Deposit'?1:-1)*Number(t.amount),0)}
 function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
-function render(){let total=db.customers.reduce((s,c)=>s+balance(c.id),0);document.getElementById('totalBalance').textContent=money(total);document.getElementById('customerCount').textContent=db.customers.length+' customer pages';
-document.getElementById('customerList').innerHTML=db.customers.length?db.customers.map(c=>`<div class="card row customer" onclick="openLedger('${c.id}')"><div><div class="customer-name">${esc(c.name)}</div><div class="muted">${db.transactions.filter(t=>t.customerId===c.id).length} entries</div></div><div style="text-align:right"><b>${money(balance(c.id))}</b><div class="muted">Open page →</div></div></div>`).join(''):'<div class="card empty">No customer pages yet.<br>Create a page for each customer.</div>';
-document.getElementById('customerManage').innerHTML=db.customers.map(c=>`<div class="card row"><span class="customer-name">${esc(c.name)}</span><span>${money(balance(c.id))}</span></div>`).join('');
-let d=db.transactions.filter(t=>t.type==='Deposit').reduce((s,t)=>s+ +t.amount,0),w=db.transactions.filter(t=>t.type==='Withdrawal').reduce((s,t)=>s+ +t.amount,0);document.getElementById('sumDep').textContent=money(d);document.getElementById('sumWit').textContent=money(w);document.getElementById('sumNet').textContent=money(d-w);
-if(current&&db.customers.some(c=>c.id===current))renderLedger()}
-function addCustomer(){let name=document.getElementById('customerName').value.trim(),opening=Number(document.getElementById('opening').value||0);if(!name){alert('Enter a customer name.');return}if(opening<0){alert('Starting balance cannot be negative.');return}let c={id:'c'+Date.now(),name,opening};db.customers.push(c);document.getElementById('customerName').value='';document.getElementById('opening').value='0';save();openLedger(c.id)}
-function openLedger(id){current=id;renderLedger();showPage('ledger')}
-function renderLedger(){let c=db.customers.find(x=>x.id===current);if(!c)return;document.getElementById('ledgerName').textContent=c.name;document.getElementById('customerBalance').textContent=money(balance(current));document.getElementById('ledgerDate').textContent=today();let arr=db.transactions.filter(t=>t.customerId===current).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
-let all=db.transactions.filter(t=>t.customerId===current),todayKey=today();let prior=Number(c.opening||0)+all.filter(t=>t.date<todayKey).reduce((s,t)=>s+(t.type==='Deposit'?1:-1)*Number(t.amount),0);let todayNet=all.filter(t=>t.date===todayKey).reduce((s,t)=>s+(t.type==='Deposit'?1:-1)*Number(t.amount),0);document.getElementById('previousBalance').textContent=money(prior);document.getElementById('todayBalance').textContent=money(prior+todayNet);
-let dates=[...new Set(all.map(t=>t.date))].sort();if(!dates.includes(todayKey))dates.push(todayKey);let running=Number(c.opening||0),daily=[];for(let date of dates){let day=all.filter(t=>t.date===date),prev=running,dep=day.filter(t=>t.type==='Deposit').reduce((s,t)=>s+Number(t.amount),0),wit=day.filter(t=>t.type==='Withdrawal').reduce((s,t)=>s+Number(t.amount),0);running=prev+dep-wit;daily.push({date,prev,dep,wit,close:running})}document.getElementById('dailyHistory').innerHTML=daily.length?daily.reverse().map(d=>`<div class="day-card"><div class="row"><b>${esc(d.date===todayKey?'Today · '+d.date:d.date)}</b><b>${money(d.close)}</b></div><div class="muted" style="margin-top:7px">Previous: ${money(d.prev)} &nbsp; · &nbsp; Deposit: <span class="pos">${money(d.dep)}</span> &nbsp; · &nbsp; Withdrawal: <span class="neg">${money(d.wit)}</span></div><div class="muted">Closing balance: ${money(d.close)}</div></div>`).join(''):'<div class="empty">No daily balances yet.</div>';
-document.getElementById('ledgerTx').innerHTML=arr.length?arr.map(t=>`<div class="tx row"><div><b>${esc(t.type)}</b><div class="muted">${esc(t.date)}${t.note?' · '+esc(t.note):''}</div></div><div class="amt ${t.type==='Deposit'?'pos':'neg'}">${t.type==='Deposit'?'+':'−'}${money(t.amount)}</div></div>`).join(''):'<div class="empty">No entries for this customer yet.</div>'}
+function totals(items,type){return items.filter(t=>t.type===type).reduce((s,t)=>s+Number(t.amount),0)}
+function dateRange(){
+ const now=new Date(),key=activeFilter==='date'?chosenDate:today();
+ if(activeFilter==='all')return {start:'0000-01-01',end:'9999-12-31',label:'All transactions'};
+ if(activeFilter==='date')return {start:key,end:key,label:'Selected date · '+key};
+ if(activeFilter==='daily')return {start:today(),end:today(),label:'Today · '+today()};
+ if(activeFilter==='weekly'){const d=new Date(now);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);const start=fmtDate(d);const e=new Date(d);e.setDate(e.getDate()+6);return {start,end:fmtDate(e),label:'This week · '+start+' to '+fmtDate(e)}}
+ if(activeFilter==='monthly'){const start=key.slice(0,7)+'-01';const e=new Date(now.getFullYear(),now.getMonth()+1,0);return {start,end:fmtDate(e),label:now.toLocaleString('en-IN',{month:'long',year:'numeric'})}}
+ const start=now.getFullYear()+'-01-01',end=now.getFullYear()+'-12-31';return {start,end,label:'Year '+now.getFullYear()}
+}
+function fmtDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function render(){
+ const total=db.customers.reduce((s,c)=>s+balance(c.id),0);
+ document.getElementById('totalBalance').textContent=money(total);
+ document.getElementById('customerCount').textContent=db.customers.length+' customer pages';
+ document.getElementById('customerList').innerHTML=db.customers.length?db.customers.map(c=>`<div class="card row customer" onclick="openLedger('${c.id}')"><div><div class="customer-name">${esc(c.name)}</div><div class="muted">${db.transactions.filter(t=>t.customerId===c.id).length} entries</div></div><div style="text-align:right"><b>${money(balance(c.id))}</b><div class="muted">Open page →</div></div></div>`).join(''):'<div class="card empty">No customer pages yet.<br>Create a page for each customer.</div>';
+ document.getElementById('customerManage').innerHTML=db.customers.map(c=>`<div class="card row"><span class="customer-name">${esc(c.name)}</span><span>${money(balance(c.id))}</span></div>`).join('');
+ const d=totals(db.transactions,'Deposit'),w=totals(db.transactions,'Withdrawal');
+ document.getElementById('sumDep').textContent=money(d);document.getElementById('sumWit').textContent=money(w);document.getElementById('sumNet').textContent=money(d-w);
+ if(current&&db.customers.some(c=>c.id===current))renderLedger();
+}
+function addCustomer(){
+ let name=document.getElementById('customerName').value.trim(),opening=Number(document.getElementById('opening').value||0);
+ if(!name){alert('Enter a customer name.');return}if(opening<0){alert('Starting balance cannot be negative.');return}
+ let c={id:'c'+Date.now(),name,opening};db.customers.push(c);document.getElementById('customerName').value='';document.getElementById('opening').value='0';save();openLedger(c.id)
+}
+function openLedger(id){current=id;activeFilter='all';chosenDate=today();renderLedger();showPage('ledger')}
+function setFilter(filter,btn){
+ activeFilter=filter;
+ document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
+ document.getElementById('datePickerWrap').classList.toggle('hidden',filter!=='date');
+ if(filter==='date'){document.getElementById('filterDate').value=chosenDate;document.getElementById('filterDate').max=today()}
+ renderLedger();
+}
+function applyDateFilter(){chosenDate=document.getElementById('filterDate').value||today();renderLedger()}
+function renderLedger(){
+ let c=db.customers.find(x=>x.id===current);if(!c)return;
+ document.getElementById('ledgerName').textContent=c.name;
+ document.getElementById('customerBalance').textContent=money(balance(current));
+ document.getElementById('ledgerDate').textContent=today();
+ const customerTransactions=db.transactions.filter(t=>t.customerId===current);
+ let all=customerTransactions.sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
+ let range=dateRange(),before=all.filter(t=>t.date<range.start),period=all.filter(t=>t.date>=range.start&&t.date<=range.end);
+ document.getElementById('currentDepositAmount').textContent=money(totals(period,'Deposit'));
+ document.getElementById('currentWithdrawalAmount').textContent=money(totals(period,'Withdrawal'));
+ let opening=Number(c.opening||0),prevBal=opening+before.reduce((s,t)=>s+(t.type==='Deposit'?1:-1)*Number(t.amount),0);
+ let dep=totals(period,'Deposit'),wit=totals(period,'Withdrawal'),close=prevBal+dep-wit;
+ document.getElementById('previousBalance').textContent=money(prevBal);
+ document.getElementById('todayBalance').textContent=money(close);
+ document.getElementById('periodLabel').textContent=range.label;
+ document.getElementById('periodDeposit').textContent=money(dep);
+ document.getElementById('periodWithdrawal').textContent=money(wit);
+ document.getElementById('previousDeposit').textContent=money(totals(before,'Deposit'));
+ document.getElementById('previousWithdrawal').textContent=money(totals(before,'Withdrawal'));
+ document.getElementById('metricPreviousBalance').textContent=money(prevBal);
+ document.getElementById('closingBalance').textContent=money(close);
+ document.getElementById('ledgerTx').innerHTML=period.length?period.map(t=>`<div class="tx row"><div><b>${esc(t.type)}</b><div class="muted">${esc(t.date)}${t.note?' · '+esc(t.note):''}</div></div><div class="amt ${t.type==='Deposit'?'pos':'neg'}">${t.type==='Deposit'?'+':'−'}${money(t.amount)}</div></div>`).join(''):'<div class="empty">No transactions in this period.</div>';
+}
 function openEntry(type){entryType=type;document.getElementById('entryTitle').textContent=type+' · '+db.customers.find(c=>c.id===current).name;document.getElementById('txDate').value=today();document.getElementById('txAmount').value='';document.getElementById('txNote').value='';document.getElementById('entryModal').classList.remove('hidden')}
 function closeEntry(){document.getElementById('entryModal').classList.add('hidden')}
-function saveEntry(){let amount=Number(document.getElementById('txAmount').value);if(!(amount>0)){alert('Enter an amount greater than zero.');return}db.transactions.push({id:String(Date.now()),customerId:current,date:document.getElementById('txDate').value,type:entryType,amount,note:document.getElementById('txNote').value.trim()});closeEntry();save()}
+function saveEntry(){
+ let amount=Number(document.getElementById('txAmount').value),date=document.getElementById('txDate').value;
+ if(!(amount>0)){alert('Enter an amount greater than zero.');return}
+ if(!date){alert('Choose a transaction date.');return}
+ db.transactions.push({id:String(Date.now()),customerId:current,date,type:entryType,amount,note:document.getElementById('txNote').value.trim()});
+ closeEntry();save()
+}
 function renameCustomer(){let c=db.customers.find(x=>x.id===current),name=prompt('New customer/page name:',c.name);if(name&&name.trim()){c.name=name.trim();save()}}
 function deleteCustomer(){let c=db.customers.find(x=>x.id===current);if(!confirm('Delete '+c.name+' and all its entries? This cannot be undone. Export a backup first if needed.'))return;db.customers=db.customers.filter(x=>x.id!==current);db.transactions=db.transactions.filter(t=>t.customerId!==current);current=null;save();showPage('home')}
 function showPage(page,btn){['home','customers','ledger','reports'].forEach(p=>document.getElementById(p).classList.toggle('hidden',p!==page));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active')}
-function makeReport(){let f=document.getElementById('fromDate').value||'0000-01-01',to=document.getElementById('toDate').value||'9999-12-31',a=db.transactions.filter(t=>t.date>=f&&t.date<=to),d=a.filter(t=>t.type==='Deposit').reduce((s,t)=>s+ +t.amount,0),w=a.filter(t=>t.type==='Withdrawal').reduce((s,t)=>s+ +t.amount,0);document.getElementById('reportOut').innerHTML=`Entries: <b>${a.length}</b><p>Deposits: <b class="pos">${money(d)}</b></p><p>Withdrawals: <b class="neg">${money(w)}</b></p><p>Net: <b>${money(d-w)}</b></p>`}
+function makeReport(){let f=document.getElementById('fromDate').value||'0000-01-01',to=document.getElementById('toDate').value||'9999-12-31',a=db.transactions.filter(t=>t.date>=f&&t.date<=to),d=totals(a,'Deposit'),w=totals(a,'Withdrawal');document.getElementById('reportOut').innerHTML=`Entries: <b>${a.length}</b><p>Deposits: <b class="pos">${money(d)}</b></p><p>Withdrawals: <b class="neg">${money(w)}</b></p><p>Net: <b>${money(d-w)}</b></p>`}
 function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Trading-Rabbit-backup.json';a.click();URL.revokeObjectURL(u)}
 function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.customers)||!Array.isArray(x.transactions))throw 0;db=x;current=null;save();showPage('home');alert('Backup restored.')}catch{alert('Invalid backup file.')}};r.readAsText(f)}
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 render();
-</script></body></html>
+</script>
+</body>
+</html>
