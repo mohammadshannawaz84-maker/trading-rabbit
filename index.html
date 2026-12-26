@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#102b27">
-<title>Trading Rabbit</title>
+<title>RabbitBooks</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{--bg:#f4f7f5;--card:#fff;--ink:#172824;--muted:#788680;--green:#087b68;--green-dark:#102b27;--line:#e8eeeb;--red:#b51f28;--soft-green:#dff4e9;--soft-red:#fae8e7}
@@ -72,7 +72,7 @@ nav button.active{color:var(--green);font-weight:800}
 .metric .metric-value{font-family:Georgia,serif;font-size:clamp(15px,4vw,19px);color:#171d1a;overflow-wrap:anywhere}
 .metric .green-label{color:#16804f}
 .metric .red-label{color:#d12c45}
-.day-card{padding:14px 0;border-bottom:1px solid var(--line)}
+.tx-tools{display:flex;gap:6px}.tx-tools button{padding:7px 9px;font-size:12px}.day-card{padding:14px 0;border-bottom:1px solid var(--line)}
 .day-card:last-child{border:0}
 .day-card .date-title{font-size:16px;font-weight:750}
 .ledger-actions{display:flex;gap:10px;margin:14px 0 18px}
@@ -82,7 +82,7 @@ nav button.active{color:var(--green);font-weight:800}
 </head>
 <body>
 <header>
-  <div class="brand">TRADING RABBIT</div>
+  <div class="brand">🐰 RABBITBOOKS</div>
   <div class="balance-label">TOTAL BALANCE</div>
   <div class="balance" id="totalBalance">₹0.00</div>
   <div class="header-count" id="customerCount">0 customer pages</div>
@@ -91,7 +91,8 @@ nav button.active{color:var(--green);font-weight:800}
 <main>
 <section id="home">
   <div class="row"><div class="section">Customer pages</div><button class="primary" style="width:auto;margin:0" onclick="showPage('customers')">＋ New customer</button></div>
-  <div id="customerList"></div>
+  <div class="card"><label>Dashboard period</label><select id="dashboardFilter" onchange="render()"><option value="all">All Time</option><option value="daily">Today</option><option value="weekly">This Week</option><option value="monthly">This Month</option><option value="yearly">This Year</option><option value="custom">Custom Range</option></select><div id="dashboardDates" class="hidden"><label>From</label><input type="date" id="dashFrom" onchange="render()"><label>To</label><input type="date" id="dashTo" onchange="render()"></div><div class="daily-grid"><div class="daily-cell"><span>Total Deposit</span><b class="pos" id="dashDeposit">₹0.00</b></div><div class="daily-cell"><span>Total Withdrawal</span><b class="neg" id="dashWithdrawal">₹0.00</b></div></div></div>
+  <div class="row"><input id="customerSearch" placeholder="Search customers" oninput="render()" style="flex:1"><select id="customerSort" onchange="render()" style="width:auto;min-width:125px"><option value="name">A–Z</option><option value="balanceHigh">Highest balance</option><option value="balanceLow">Lowest balance</option></select></div><div id="customerList"></div>
 </section>
 
 <section id="customers" class="hidden">
@@ -109,7 +110,6 @@ nav button.active{color:var(--green);font-weight:800}
 
   <div class="card">
     <div class="customer-card-name" id="ledgerName">Customer Name</div>
-    <div class="balance-stamp">TOTAL BALANCE</div>
     <div class="big" id="customerBalance">₹0.00</div>
   </div>
 
@@ -121,7 +121,7 @@ nav button.active{color:var(--green);font-weight:800}
     <button class="filter-btn" data-filter="yearly" onclick="setFilter('yearly',this)">Yearly</button>
     <button class="filter-btn date-filter" data-filter="date" onclick="setFilter('date',this)">Select Date</button>
   </div>
-  <div id="datePickerWrap" class="hidden"><input class="filter-date" type="date" id="filterDate" onchange="applyDateFilter()"></div>
+  <div id="datePickerWrap" class="hidden card"><label>From date</label><input class="filter-date" type="date" id="filterFrom" onchange="applyDateFilter()"><label>To date</label><input class="filter-date" type="date" id="filterTo" onchange="applyDateFilter()"></div>
 
   <div class="card">
     <div class="daily-grid">
@@ -141,22 +141,14 @@ nav button.active{color:var(--green);font-weight:800}
     </div>
   </div>
 
-  <div class="daily-grid current-amounts" aria-label="Current deposit and withdrawal amounts">
-    <div class="daily-cell current-deposit"><span>Deposit Amount</span><b id="currentDepositAmount">₹0.00</b></div>
-    <div class="daily-cell current-withdrawal"><span>Withdrawal Amount</span><b id="currentWithdrawalAmount">₹0.00</b></div>
-  </div>
-  <div class="ledger-actions">
-    <button class="deposit" onclick="openEntry('Deposit')">＋ Deposit</button>
-    <button class="withdraw" onclick="openEntry('Withdrawal')">－ Withdrawal</button>
-  </div>
+  <div class="daily-grid current-amounts" aria-label="Current deposit and withdrawal amounts"><div class="daily-cell current-deposit"><span>Deposit</span><b id="currentDepositAmount">₹0.00</b><button class="deposit" onclick="openEntry('Deposit')">＋ Add Deposit</button></div><div class="daily-cell current-withdrawal"><span>Withdrawal</span><b id="currentWithdrawalAmount">₹0.00</b><button class="withdraw" onclick="openEntry('Withdrawal')">− Add Withdrawal</button></div></div>
 
-  <div class="section">Transactions</div>
-  <div class="card" id="ledgerTx"></div>
+  <div class="section">Transactions</div><input id="txSearch" placeholder="Search transactions" oninput="renderLedger()"><div class="card" id="ledgerTx"></div>
   <div class="card"><button class="ghost" onclick="renameCustomer()">Rename page</button> <button class="ghost danger" onclick="deleteCustomer()">Delete page</button></div>
 </section>
 
 <section id="reports" class="hidden">
-  <div class="section">Overall summary</div>
+  <div class="section">Overall summary</div><div class="card"><label>Select customers</label><div class="row"><button class="ghost" onclick="selectAllCustomers(true)">Select all</button><button class="ghost" onclick="selectAllCustomers(false)">Clear</button></div><div id="summaryCustomers"></div></div>
   <div class="card">
     <div class="row"><span>Deposits</span><b class="pos" id="sumDep">₹0.00</b></div>
     <div class="row" style="margin-top:12px"><span>Withdrawals</span><b class="neg" id="sumWit">₹0.00</b></div>
@@ -165,7 +157,7 @@ nav button.active{color:var(--green);font-weight:800}
   <div class="card">
     <label>From date</label><input type="date" id="fromDate">
     <label>To date</label><input type="date" id="toDate">
-    <button class="primary" onclick="makeReport()">Generate date report</button><div id="reportOut" style="margin-top:12px"></div>
+    <button class="primary" onclick="makeReport()">Generate summary</button><button class="ghost" style="width:100%;margin-top:8px" onclick="exportSummary()">Export summary CSV</button><div id="reportOut" style="margin-top:12px"></div>
   </div>
   <div class="card"><button class="ghost" onclick="backup()">Export backup</button> <button class="ghost" onclick="document.getElementById('restoreFile').click()">Import backup</button><input id="restoreFile" class="hidden" type="file" accept="application/json" onchange="restore(event)"></div>
 </section>
@@ -197,26 +189,10 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function balance(id){let c=db.customers.find(x=>x.id===id);return Number(c?.opening||0)+db.transactions.filter(t=>t.customerId===id).reduce((s,t)=>s+(t.type==='Deposit'?1:-1)*Number(t.amount),0)}
 function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
 function totals(items,type){return items.filter(t=>t.type===type).reduce((s,t)=>s+Number(t.amount),0)}
-function dateRange(){
- const now=new Date(),key=activeFilter==='date'?chosenDate:today();
- if(activeFilter==='all')return {start:'0000-01-01',end:'9999-12-31',label:'All transactions'};
- if(activeFilter==='date')return {start:key,end:key,label:'Selected date · '+key};
- if(activeFilter==='daily')return {start:today(),end:today(),label:'Today · '+today()};
- if(activeFilter==='weekly'){const d=new Date(now);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);const start=fmtDate(d);const e=new Date(d);e.setDate(e.getDate()+6);return {start,end:fmtDate(e),label:'This week · '+start+' to '+fmtDate(e)}}
- if(activeFilter==='monthly'){const start=key.slice(0,7)+'-01';const e=new Date(now.getFullYear(),now.getMonth()+1,0);return {start,end:fmtDate(e),label:now.toLocaleString('en-IN',{month:'long',year:'numeric'})}}
- const start=now.getFullYear()+'-01-01',end=now.getFullYear()+'-12-31';return {start,end,label:'Year '+now.getFullYear()}
-}
+function dateRange(){const now=new Date(),key=today();if(activeFilter==='all')return {start:'0000-01-01',end:'9999-12-31',label:'All transactions'};if(activeFilter==='date'){const a=document.getElementById('filterFrom').value||key,b=document.getElementById('filterTo').value||a;return {start:a,end:b,label:'Selected range · '+a+' to '+b}}if(activeFilter==='daily')return {start:key,end:key,label:'Today · '+key};if(activeFilter==='weekly'){const d=new Date(now);d.setDate(d.getDate()-(d.getDay()+6)%7);const start=fmtDate(d),e=new Date(d);e.setDate(e.getDate()+6);return {start,end:fmtDate(e),label:'This week · '+start+' to '+fmtDate(e)}}if(activeFilter==='monthly'){const start=key.slice(0,7)+'-01',e=new Date(now.getFullYear(),now.getMonth()+1,0);return {start,end:fmtDate(e),label:now.toLocaleString('en-IN',{month:'long',year:'numeric'})}}return {start:now.getFullYear()+'-01-01',end:now.getFullYear()+'-12-31',label:'Year '+now.getFullYear()}}
 function fmtDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function render(){
- const total=db.customers.reduce((s,c)=>s+balance(c.id),0);
- document.getElementById('totalBalance').textContent=money(total);
- document.getElementById('customerCount').textContent=db.customers.length+' customer pages';
- document.getElementById('customerList').innerHTML=db.customers.length?db.customers.map(c=>`<div class="card row customer" onclick="openLedger('${c.id}')"><div><div class="customer-name">${esc(c.name)}</div><div class="muted">${db.transactions.filter(t=>t.customerId===c.id).length} entries</div></div><div style="text-align:right"><b>${money(balance(c.id))}</b><div class="muted">Open page →</div></div></div>`).join(''):'<div class="card empty">No customer pages yet.<br>Create a page for each customer.</div>';
- document.getElementById('customerManage').innerHTML=db.customers.map(c=>`<div class="card row"><span class="customer-name">${esc(c.name)}</span><span>${money(balance(c.id))}</span></div>`).join('');
- const d=totals(db.transactions,'Deposit'),w=totals(db.transactions,'Withdrawal');
- document.getElementById('sumDep').textContent=money(d);document.getElementById('sumWit').textContent=money(w);document.getElementById('sumNet').textContent=money(d-w);
- if(current&&db.customers.some(c=>c.id===current))renderLedger();
-}
+function periodFor(filter,from,to){const n=new Date(),t=today();if(filter==='daily')return [t,t];if(filter==='weekly'){const d=new Date(n);d.setDate(d.getDate()-(d.getDay()+6)%7);const e=new Date(d);e.setDate(e.getDate()+6);return [fmtDate(d),fmtDate(e)]}if(filter==='monthly')return [t.slice(0,7)+'-01',fmtDate(new Date(n.getFullYear(),n.getMonth()+1,0))];if(filter==='yearly')return [n.getFullYear()+'-01-01',n.getFullYear()+'-12-31'];if(filter==='custom')return [from||'0000-01-01',to||'9999-12-31'];return ['0000-01-01','9999-12-31']}
+function render(){const all=db.transactions,total=db.customers.reduce((s,c)=>s+balance(c.id),0);document.getElementById('totalBalance').textContent=money(total);document.getElementById('customerCount').textContent=db.customers.length+' customer pages';const df=document.getElementById('dashboardFilter')?.value||'all',dates=df==='custom';document.getElementById('dashboardDates').classList.toggle('hidden',!dates);const [ds,de]=periodFor(df,document.getElementById('dashFrom')?.value,document.getElementById('dashTo')?.value),dash=all.filter(t=>t.date>=ds&&t.date<=de);document.getElementById('dashDeposit').textContent=money(totals(dash,'Deposit'));document.getElementById('dashWithdrawal').textContent=money(totals(dash,'Withdrawal'));let q=(document.getElementById('customerSearch')?.value||'').toLowerCase(),sort=document.getElementById('customerSort')?.value||'name',customers=db.customers.filter(c=>c.name.toLowerCase().includes(q));customers.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='balanceHigh'?balance(b.id)-balance(a.id):balance(a.id)-balance(b.id));document.getElementById('customerList').innerHTML=customers.length?customers.map(c=>`<div class="card row customer" onclick="openLedger('${c.id}')"><div><div class="customer-name">${esc(c.name)}</div><div class="muted">${db.transactions.filter(t=>t.customerId===c.id).length} entries</div></div><div style="text-align:right"><b>${money(balance(c.id))}</b><div class="muted">Open page →</div></div></div>`).join(''):'<div class="card empty">No matching customer pages.</div>';document.getElementById('customerManage').innerHTML=db.customers.map(c=>`<div class="card row"><span class="customer-name">${esc(c.name)}</span><span>${money(balance(c.id))}</span></div>`).join('');const d=totals(all,'Deposit'),w=totals(all,'Withdrawal');document.getElementById('sumDep').textContent=money(d);document.getElementById('sumWit').textContent=money(w);document.getElementById('sumNet').textContent=money(d-w);document.getElementById('summaryCustomers').innerHTML=db.customers.map(c=>`<label style="display:block;padding:7px"><input type="checkbox" class="sumCustomer" value="${c.id}" checked style="width:auto;margin:0 8px 0 0">${esc(c.name)}</label>`).join('');if(current&&db.customers.some(c=>c.id===current))renderLedger()}
 function addCustomer(){
  let name=document.getElementById('customerName').value.trim(),opening=Number(document.getElementById('opening').value||0);
  if(!name){alert('Enter a customer name.');return}if(opening<0){alert('Starting balance cannot be negative.');return}
@@ -227,10 +203,10 @@ function setFilter(filter,btn){
  activeFilter=filter;
  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
  document.getElementById('datePickerWrap').classList.toggle('hidden',filter!=='date');
- if(filter==='date'){document.getElementById('filterDate').value=chosenDate;document.getElementById('filterDate').max=today()}
+ if(filter==='date'){document.getElementById('filterFrom').value=chosenDate;document.getElementById('filterTo').value=chosenDate;document.getElementById('filterFrom').max=today();document.getElementById('filterTo').max=today()}
  renderLedger();
 }
-function applyDateFilter(){chosenDate=document.getElementById('filterDate').value||today();renderLedger()}
+function applyDateFilter(){const a=document.getElementById('filterFrom').value,b=document.getElementById('filterTo').value;if(a&&b&&a>b){alert('From date must be before To date.');return}renderLedger()}
 function renderLedger(){
  let c=db.customers.find(x=>x.id===current);if(!c)return;
  document.getElementById('ledgerName').textContent=c.name;
@@ -252,7 +228,7 @@ function renderLedger(){
  document.getElementById('previousWithdrawal').textContent=money(totals(before,'Withdrawal'));
  document.getElementById('metricPreviousBalance').textContent=money(prevBal);
  document.getElementById('closingBalance').textContent=money(close);
- document.getElementById('ledgerTx').innerHTML=period.length?period.map(t=>`<div class="tx row"><div><b>${esc(t.type)}</b><div class="muted">${esc(t.date)}${t.note?' · '+esc(t.note):''}</div></div><div class="amt ${t.type==='Deposit'?'pos':'neg'}">${t.type==='Deposit'?'+':'−'}${money(t.amount)}</div></div>`).join(''):'<div class="empty">No transactions in this period.</div>';
+ let tq=(document.getElementById('txSearch')?.value||'').toLowerCase();period=period.filter(t=>(t.note||'').toLowerCase().includes(tq)||t.type.toLowerCase().includes(tq)||t.date.includes(tq));document.getElementById('ledgerTx').innerHTML=period.length?period.map(t=>`<div class="tx"><div class="row"><div><b>${esc(t.type)}</b><div class="muted">${esc(t.date)}${t.note?' · '+esc(t.note):''}</div></div><div class="amt ${t.type==='Deposit'?'pos':'neg'}">${t.type==='Deposit'?'+':'−'}${money(t.amount)}</div></div><div class="tx-tools" style="justify-content:flex-end;margin-top:8px"><button onclick="editTransaction('${t.id}')">Edit</button><button class="danger" onclick="deleteTransaction('${t.id}')">Delete</button></div></div>`).join(''):'<div class="empty">No transactions in this period.</div>';
 }
 function openEntry(type){entryType=type;document.getElementById('entryTitle').textContent=type+' · '+db.customers.find(c=>c.id===current).name;document.getElementById('txDate').value=today();document.getElementById('txAmount').value='';document.getElementById('txNote').value='';document.getElementById('entryModal').classList.remove('hidden')}
 function closeEntry(){document.getElementById('entryModal').classList.add('hidden')}
@@ -263,11 +239,17 @@ function saveEntry(){
  db.transactions.push({id:String(Date.now()),customerId:current,date,type:entryType,amount,note:document.getElementById('txNote').value.trim()});
  closeEntry();save()
 }
+function editTransaction(id){const t=db.transactions.find(x=>x.id===id);if(!t)return;let type=prompt('Type: Deposit or Withdrawal',t.type);if(type===null)return;type=type.trim();if(!['Deposit','Withdrawal'].includes(type)){alert('Type must be Deposit or Withdrawal.');return}let date=prompt('Transaction date (YYYY-MM-DD)',t.date);if(date===null)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert('Enter date as YYYY-MM-DD.');return}let amount=Number(prompt('Amount',t.amount));if(!(amount>0)){alert('Amount must be greater than zero.');return}let note=prompt('Note / details',t.note||'');if(note===null)return;t.type=type;t.date=date;t.amount=amount;t.note=note.trim();save()}
+function deleteTransaction(id){const t=db.transactions.find(x=>x.id===id);if(!t||!confirm('Delete this '+t.type+' of '+money(t.amount)+'?'))return;db.transactions=db.transactions.filter(x=>x.id!==id);save()}
+function selectAllCustomers(value){document.querySelectorAll('.sumCustomer').forEach(x=>x.checked=value)}
+function selectedTransactions(){const ids=[...document.querySelectorAll('.sumCustomer:checked')].map(x=>x.value);let f=document.getElementById('fromDate').value||'0000-01-01',to=document.getElementById('toDate').value||'9999-12-31';return db.transactions.filter(t=>ids.includes(t.customerId)&&t.date>=f&&t.date<=to)}
+function exportSummary(){const rows=[['Customer','Date','Type','Amount','Note'],...selectedTransactions().map(t=>[db.customers.find(c=>c.id===t.customerId)?.name||'',t.date,t.type,t.amount,t.note||''])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');downloadText(csv,'RabbitBooks-summary.csv','text/csv')}
+function downloadText(content,name,type){const blob=new Blob([content],{type}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function renameCustomer(){let c=db.customers.find(x=>x.id===current),name=prompt('New customer/page name:',c.name);if(name&&name.trim()){c.name=name.trim();save()}}
 function deleteCustomer(){let c=db.customers.find(x=>x.id===current);if(!confirm('Delete '+c.name+' and all its entries? This cannot be undone. Export a backup first if needed.'))return;db.customers=db.customers.filter(x=>x.id!==current);db.transactions=db.transactions.filter(t=>t.customerId!==current);current=null;save();showPage('home')}
 function showPage(page,btn){['home','customers','ledger','reports'].forEach(p=>document.getElementById(p).classList.toggle('hidden',p!==page));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active')}
-function makeReport(){let f=document.getElementById('fromDate').value||'0000-01-01',to=document.getElementById('toDate').value||'9999-12-31',a=db.transactions.filter(t=>t.date>=f&&t.date<=to),d=totals(a,'Deposit'),w=totals(a,'Withdrawal');document.getElementById('reportOut').innerHTML=`Entries: <b>${a.length}</b><p>Deposits: <b class="pos">${money(d)}</b></p><p>Withdrawals: <b class="neg">${money(w)}</b></p><p>Net: <b>${money(d-w)}</b></p>`}
-function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Trading-Rabbit-backup.json';a.click();URL.revokeObjectURL(u)}
+function makeReport(){let a=selectedTransactions(),d=totals(a,'Deposit'),w=totals(a,'Withdrawal'),ids=[...document.querySelectorAll('.sumCustomer:checked')].map(x=>x.value),prev=0;for(const id of ids){const c=db.customers.find(x=>x.id===id);if(c)prev+=Number(c.opening||0)+db.transactions.filter(t=>t.customerId===id&&t.date<(document.getElementById('fromDate').value||'0000-01-01')).reduce((s,t)=>s+(t.type==='Deposit'?1:-1)*Number(t.amount),0)}document.getElementById('reportOut').innerHTML=`Customers: <b>${ids.length}</b><p>Transactions: <b>${a.length}</b></p><p>Previous balance: <b>${money(prev)}</b></p><p>Deposits: <b class="pos">${money(d)}</b></p><p>Withdrawals: <b class="neg">${money(w)}</b></p><p>Closing balance: <b>${money(prev+d-w)}</b></p>`}
+function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='RabbitBooks-backup.json';a.click();URL.revokeObjectURL(u)}
 function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.customers)||!Array.isArray(x.transactions))throw 0;db=x;current=null;save();showPage('home');alert('Backup restored.')}catch{alert('Invalid backup file.')}};r.readAsText(f)}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 render();
