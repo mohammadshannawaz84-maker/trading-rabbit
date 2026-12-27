@@ -62,10 +62,19 @@ nav button.active{color:var(--green);font-weight:800}
 .current-deposit span,.current-deposit b{color:#167b49}
 .current-withdrawal{background:#fbe7e7}
 .current-withdrawal span,.current-withdrawal b{color:#b42332}
-.amount-pills{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0 18px}
-.amount-pill{border-radius:30px;padding:13px 8px;text-align:center;color:#fff;font-family:Georgia,serif;font-size:clamp(14px,3.7vw,18px);font-weight:600}
-.amount-pill.dep{background:#18864e}
-.amount-pill.wit{background:#b51f28}
+.period-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+.period-tile{border-radius:15px;padding:12px 8px;text-align:center;background:#f3f6f4;min-width:0}
+.period-tile.deposit-tile{background:#e0f5e9;color:#167b49}
+.period-tile.withdraw-tile{background:#fbe7e7;color:#b42332}
+.period-tile .tile-label{display:block;font-size:clamp(10px,2.8vw,13px);font-weight:650;line-height:1.25;min-height:30px}
+.period-tile .tile-value{display:block;font-size:clamp(13px,3.6vw,18px);font-weight:800;margin-top:5px;overflow-wrap:anywhere}
+.ledger-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 18px}
+.ledger-actions button{padding:17px 8px;font-size:16px;border-radius:16px}
+.entry-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
+.entry-actions button{min-height:52px;padding:12px 8px}
+.save-exit{background:#b8e0f8;color:#0873b9}
+.save-continue{background:#168fe0;color:#fff}
+@media(max-width:370px){.period-tile{padding:10px 5px}.ledger-actions button{font-size:14px}}
 .metrics{display:grid;grid-template-columns:1fr 1fr;gap:17px 10px;padding-top:18px;border-top:1px solid var(--line)}
 .metric{text-align:center;padding:5px 2px}
 .metric .metric-label{font-family:Georgia,serif;font-size:clamp(15px,4vw,19px);margin-bottom:8px}
@@ -75,9 +84,7 @@ nav button.active{color:var(--green);font-weight:800}
 .tx-tools{display:flex;gap:6px}.tx-tools button{padding:7px 9px;font-size:12px}.day-card{padding:14px 0;border-bottom:1px solid var(--line)}
 .day-card:last-child{border:0}
 .day-card .date-title{font-size:16px;font-weight:750}
-.ledger-actions{display:flex;gap:10px;margin:14px 0 18px}
-.ledger-actions button{padding:17px 9px;font-size:16px;border-radius:19px}
-@media(max-width:370px){main{padding-left:11px;padding-right:11px}.card{padding:14px}.filter-btn{padding:9px 13px}.ledger-actions{gap:7px}.ledger-actions button{font-size:14px}}
+@media(max-width:370px){main{padding-left:11px;padding-right:11px}.card{padding:14px}.filter-btn{padding:9px 13px}}
 </style>
 </head>
 <body>
@@ -110,7 +117,7 @@ nav button.active{color:var(--green);font-weight:800}
 
   <div class="card">
     <div class="customer-card-name" id="ledgerName">Customer Name</div>
-    <div class="big" id="customerBalance">₹0.00</div>
+    <div class="big" id="customerBalance">₹0.00</div><div class="muted" style="font-size:12px">Current account balance · all transactions</div>
   </div>
 
   <div class="filters" aria-label="Transaction date filters">
@@ -124,24 +131,20 @@ nav button.active{color:var(--green);font-weight:800}
   <div id="datePickerWrap" class="hidden card"><label>From date</label><input class="filter-date" type="date" id="filterFrom" onchange="applyDateFilter()"><label>To date</label><input class="filter-date" type="date" id="filterTo" onchange="applyDateFilter()"></div>
 
   <div class="card">
-    <div class="daily-grid">
-      <div class="daily-cell"><span>Previous balance</span><b id="previousBalance">₹0.00</b></div>
-      <div class="daily-cell"><span>Today's balance</span><b id="todayBalance">₹0.00</b></div>
-    </div>
     <div class="muted" id="periodLabel"></div>
-    <div class="amount-pills">
-      <div class="amount-pill dep">Deposit Amount<br><span id="periodDeposit">₹0.00</span></div>
-      <div class="amount-pill wit">Withdrawal Amount<br><span id="periodWithdrawal">₹0.00</span></div>
+    <div class="period-summary" aria-label="Selected period totals">
+      <div class="period-tile deposit-tile"><span class="tile-label">Total Deposit</span><b class="tile-value" id="periodDeposit">₹0.00</b></div>
+      <div class="period-tile withdraw-tile"><span class="tile-label">Total Withdrawal</span><b class="tile-value" id="periodWithdrawal">₹0.00</b></div>
+      <div class="period-tile"><span class="tile-label">Balance</span><b class="tile-value" id="closingBalance">₹0.00</b></div>
     </div>
     <div class="metrics">
       <div class="metric"><div class="metric-label green-label">Previous Deposit</div><div class="metric-value" id="previousDeposit">₹0.00</div></div>
       <div class="metric"><div class="metric-label red-label">Previous Withdrawal</div><div class="metric-value" id="previousWithdrawal">₹0.00</div></div>
       <div class="metric"><div class="metric-label">Previous Balance</div><div class="metric-value" id="metricPreviousBalance">₹0.00</div></div>
-      <div class="metric"><div class="metric-label">Closing Balance</div><div class="metric-value" id="closingBalance">₹0.00</div></div>
     </div>
   </div>
 
-  <div class="daily-grid current-amounts" aria-label="Current deposit and withdrawal amounts"><div class="daily-cell current-deposit"><span>Deposit</span><b id="currentDepositAmount">₹0.00</b><button class="deposit" onclick="openEntry('Deposit')">＋ Add Deposit</button></div><div class="daily-cell current-withdrawal"><span>Withdrawal</span><b id="currentWithdrawalAmount">₹0.00</b><button class="withdraw" onclick="openEntry('Withdrawal')">− Add Withdrawal</button></div></div>
+  <div class="ledger-actions" aria-label="Add transaction"><button class="deposit" onclick="openEntry('Deposit')">＋ Deposit</button><button class="withdraw" onclick="openEntry('Withdrawal')">− Withdraw</button></div>
 
   <div class="section">Transactions</div><input id="txSearch" placeholder="Search transactions" oninput="renderLedger()"><div class="card" id="ledgerTx"></div>
   <div class="card"><button class="ghost" onclick="renameCustomer()">Rename page</button> <button class="ghost danger" onclick="deleteCustomer()">Delete page</button></div>
@@ -175,7 +178,7 @@ nav button.active{color:var(--green);font-weight:800}
     <label>Date</label><input type="date" id="txDate">
     <label>Amount</label><input type="number" id="txAmount" min=".01" step=".01" placeholder="0.00">
     <label>Note / details (optional)</label><input id="txNote" placeholder="Payment details">
-    <button class="primary" onclick="saveEntry()">Save entry</button>
+    <div class="entry-actions"><button class="save-exit" onclick="saveEntry('exit')">Save &amp; Exit</button><button class="save-continue" onclick="saveEntry('continue')">Save &amp; Continue</button></div>
   </div>
 </div>
 
@@ -215,12 +218,8 @@ function renderLedger(){
  const customerTransactions=db.transactions.filter(t=>t.customerId===current);
  let all=customerTransactions.sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
  let range=dateRange(),before=all.filter(t=>t.date<range.start),period=all.filter(t=>t.date>=range.start&&t.date<=range.end);
- document.getElementById('currentDepositAmount').textContent=money(totals(period,'Deposit'));
- document.getElementById('currentWithdrawalAmount').textContent=money(totals(period,'Withdrawal'));
  let opening=Number(c.opening||0),prevBal=opening+before.reduce((s,t)=>s+(t.type==='Deposit'?1:-1)*Number(t.amount),0);
  let dep=totals(period,'Deposit'),wit=totals(period,'Withdrawal'),close=prevBal+dep-wit;
- document.getElementById('previousBalance').textContent=money(prevBal);
- document.getElementById('todayBalance').textContent=money(close);
  document.getElementById('periodLabel').textContent=range.label;
  document.getElementById('periodDeposit').textContent=money(dep);
  document.getElementById('periodWithdrawal').textContent=money(wit);
@@ -232,12 +231,13 @@ function renderLedger(){
 }
 function openEntry(type){entryType=type;document.getElementById('entryTitle').textContent=type+' · '+db.customers.find(c=>c.id===current).name;document.getElementById('txDate').value=today();document.getElementById('txAmount').value='';document.getElementById('txNote').value='';document.getElementById('entryModal').classList.remove('hidden')}
 function closeEntry(){document.getElementById('entryModal').classList.add('hidden')}
-function saveEntry(){
+function saveEntry(mode='exit'){
  let amount=Number(document.getElementById('txAmount').value),date=document.getElementById('txDate').value;
  if(!(amount>0)){alert('Enter an amount greater than zero.');return}
  if(!date){alert('Choose a transaction date.');return}
- db.transactions.push({id:String(Date.now()),customerId:current,date,type:entryType,amount,note:document.getElementById('txNote').value.trim()});
- closeEntry();save()
+ db.transactions.push({id:String(Date.now())+'-'+Math.random().toString(36).slice(2,7),customerId:current,date,type:entryType,amount,note:document.getElementById('txNote').value.trim()});
+ save();
+ if(mode==='continue'){document.getElementById('txAmount').value='';document.getElementById('txNote').value='';document.getElementById('txAmount').focus()}else{closeEntry()}
 }
 function editTransaction(id){const t=db.transactions.find(x=>x.id===id);if(!t)return;let type=prompt('Type: Deposit or Withdrawal',t.type);if(type===null)return;type=type.trim();if(!['Deposit','Withdrawal'].includes(type)){alert('Type must be Deposit or Withdrawal.');return}let date=prompt('Transaction date (YYYY-MM-DD)',t.date);if(date===null)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert('Enter date as YYYY-MM-DD.');return}let amount=Number(prompt('Amount',t.amount));if(!(amount>0)){alert('Amount must be greater than zero.');return}let note=prompt('Note / details',t.note||'');if(note===null)return;t.type=type;t.date=date;t.amount=amount;t.note=note.trim();save()}
 function deleteTransaction(id){const t=db.transactions.find(x=>x.id===id);if(!t||!confirm('Delete this '+t.type+' of '+money(t.amount)+'?'))return;db.transactions=db.transactions.filter(x=>x.id!==id);save()}
