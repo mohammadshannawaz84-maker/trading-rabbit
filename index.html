@@ -219,7 +219,7 @@ function renderLedger(){
  let all=customerTransactions.sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
  let range=dateRange(),before=all.filter(t=>t.date<range.start),period=all.filter(t=>t.date>=range.start&&t.date<=range.end);
  let opening=Number(c.opening||0),prevBal=opening+before.reduce((s,t)=>s+(t.type==='Deposit'?1:-1)*Number(t.amount),0);
- let dep=totals(period,'Deposit'),wit=totals(period,'Withdrawal'),close=prevBal+dep-wit;
+ let dep=totals(period,'Deposit'),wit=totals(period,'Withdrawal'),close=dep-wit;
  document.getElementById('periodLabel').textContent=range.label;
  document.getElementById('periodDeposit').textContent=money(dep);
  document.getElementById('periodWithdrawal').textContent=money(wit);
