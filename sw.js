@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rabbitbooks-v8';
+const CACHE_NAME = 'rabbitbooks-v5-disputes-commission';
 const APP_FILES = [
   './',
   './index.html',
