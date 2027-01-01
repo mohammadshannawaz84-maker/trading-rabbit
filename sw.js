@@ -1,10 +1,8 @@
-const CACHE_NAME = 'rabbitbooks-v5-disputes-commission';
+const CACHE_NAME = 'rabbitbooks-v6-january-fixes';
 const APP_FILES = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png'
 ];
 
 self.addEventListener('install', event => {
